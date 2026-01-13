@@ -1,5 +1,5 @@
-import {Account, Avatars, Client, Databases, ID, Query} from 'react-native-appwrite'
-import {CreateUserPrams, SignInParams} from "@/type";
+import { CreateUserPrams, SignInParams } from "@/type";
+import { Account, Avatars, Client, Databases, ID, Query } from 'react-native-appwrite';
 
 export const appwritConfig = {
     endpoint: "https://fra.cloud.appwrite.io/v1",
@@ -69,20 +69,20 @@ export const signIn = async ({email, password}: SignInParams) => {
 }
 
 
-export  const getCurrentUser = async() =>{
-    try{
-         const currentAccount = await account.get()
-        if(!currentAccount) throw Error
+export const getCurrentUser = async() => {
+    try {
+        const currentAccount = await account.get()
+        if(!currentAccount) throw new Error("No account found")
 
-        const currentUser = await databases.listDocuments((
+        const currentUser = await databases.listDocuments(
             appwritConfig.databaseId,
-                appwritConfig.userCollectionId,
-                [Query.equal(('accountId', currentAccount.$id))]
-        ))
-        if(!currentAccount) throw  Error
+            appwritConfig.userCollectionId,
+            [Query.equal('accountId', currentAccount.$id)]
+        )
+        if(!currentUser) throw new Error("No user found")
         return currentUser.documents[0]
-    }catch (e : any){
+    } catch (e: any) {
         console.log(e)
-        throw  new Error(e as string)
+        throw new Error(e as string)
     }
 }

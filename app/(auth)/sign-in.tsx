@@ -3,8 +3,8 @@ import React, {useState} from 'react'
 import {Link, router} from "expo-router";
 import CustomInput from "@/component/CustomInput";
 import CustomButton from "@/component/CustomButton";
-import {sub} from "ob1";
 import {signIn} from "@/lib/appwrite";
+import * as Sentry from "@sentry/react-native";
 
 const SignIn = () => {
 
@@ -30,6 +30,7 @@ const SignIn = () => {
             router.replace("/");
         } catch (e: any) {
             Alert.alert("Error", e.message as string);
+            Sentry.captureEvent(e)
         } finally {
 
             setIsSubmitting(false)
