@@ -1,24 +1,67 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { SplashScreen, Stack } from "expo-router";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import * as Sentry from '@sentry/react-native';
+import { useFonts } from "expo-font";
+import { useEffect } from 'react';
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+Sentry.init({
+  dsn: 'https://580211f4e93a3fc02efb3eafd23c0926@o4510703113404416.ingest.us.sentry.io/4510703115042816',
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  // Adds more context data to events (IP address, cookies, user, etc.)
+  // For more information, visit: https://docs.sentry.io/platforms/react-native/data-management/data-collected/
+  sendDefaultPii: true,
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
-}
+  // Enable Logs
+  enableLogs: true,
+
+  // Configure Session Replay
+  replaysSessionSampleRate: 0.1,
+  replaysOnErrorSampleRate: 1,
+  integrations: [Sentry.mobileReplayIntegration(), Sentry.feedbackIntegration()],
+
+  // uncomment the line below to enable Spotlight (https://spotlightjs.com)
+  // spotlight: __DEV__,
+});
+
+
+export default Sentry.wrap(function RootLayout() {
+    const isAuthenticated = true;
+
+    const [fontsLoaded, error] = useFonts({
+        "Quicksand-Bold": require("../assets/fonts/Quicksand-Bold.ttf"),
+        "Quicksand-Medium": require("../assets/fonts/Quicksand-Medium.ttf"),
+        "Quicksand-Regular": require("../assets/fonts/Quicksand-Regular.ttf"),
+        "Quicksand-SemiBold": require("../assets/fonts/Quicksand-SemiBold.ttf"),
+        "Quicksand-Light": require("../assets/fonts/Quicksand-Light.ttf"),
+
+    })
+
+
+    useEffect(() => {
+        if (error) throw error;
+
+        if (fontsLoaded) SplashScreen.hideAsync()
+    }, [fontsLoaded, error]);
+
+    if (!fontsLoaded) return null;
+
+    if (!isAuthenticated) {
+        return (
+            <Stack screenOptions={{headerShown: false}}>
+                <Stack.Screen
+                    name="(auth)"
+                    options={{headerShown: false}}
+                />
+            </Stack>
+        );
+    }
+
+    return (
+        <Stack screenOptions={{headerShown: false}}>
+            <Stack.Screen 
+                name="(tabs)" 
+                options={{headerShown: false}}
+            />
+        </Stack>
+    );
+});
